@@ -1,90 +1,95 @@
 // ./src/utils/HTMLHandler.js
 
 /**
- * Utility class for building and rendering HTML structures.
+ * Utility class for building and rendering HTML structures with deletion support.
  */
 class HTMLHandler {
 	/**
-	 * Creates an instance of HTMLHandler.
-	 * @param {HTMLElement} container - Root container for rendering.
-	 * @throws {Error} If container is not a valid HTMLElement.
+	 * @param {HTMLElement} container - Root container for rendering
 	 */
 	constructor(container) {
-		/** @type {HTMLElement} */
-		this.container = container;
-
 		if (!(container instanceof HTMLElement)) {
 			throw new Error("Container must be a valid HTMLElement.");
 		}
+
+		/** @type {HTMLElement} */
+		this.container = container;
 	}
 
 	/**
-	 * Builds a list element (<ol> or <ul>) from given content.
-	 * @param {Array<*>} contents - Items to include in the list.
-	 * @param {"ol"|"ul"} listType - Type of list.
-	 * @return {HTMLOListElement|HTMLUListElement}
+	 * Creates a DOM element with optional text content.
+	 * @param {keyof HTMLElementTagNameMap} tag - HTML tag name
+	 * @param {string} [content] - Optional text content
+	 * @returns {HTMLElement}
+	 */
+	createNode(tag, content) {
+		const node = document.createElement(tag);
+		if (content !== undefined) node.textContent = content;
+		return node;
+	}
+
+	/**
+	 * Checks if the tag is a list type
+	 * @param {string} tag
+	 * @returns {boolean}
+	 */
+	isListType(tag) {
+		return tag === "ol" || tag === "ul";
+	}
+
+	/**
+	 * Builds a list (<ol> or <ul>) with delete buttons inside <li> elements
+	 * @param {Array<*>} contents
+	 * @param {"ol"|"ul"} listType
+	 * @returns {HTMLOListElement|HTMLUListElement}
 	 */
 	buildList(contents, listType) {
 		const list = this.createNode(listType);
 
 		contents.forEach((item) => {
-			list.append(this.createNode("li", String(item)));
+			const li = this.createNode("li", String(item));
+
+			// Create delete button inside li
+			const delBtn = this.createButton("Delete", (e) => {
+				e.target.parentElement.remove(); // remove li
+			});
+
+			li.appendChild(delBtn);
+			list.appendChild(li);
 		});
 
 		return list;
 	}
 
 	/**
-	 * Creates a DOM node with optional text content.
-	 * @param {keyof HTMLElementTagNameMap} tag - HTML tag name.
-	 * @param {string} [content] - Optional text content.
-	 * @return {HTMLElement}
-	 */
-	createNode(tag, content) {
-		const node = document.createElement(tag);
-
-		if (content !== undefined) {
-			node.textContent = content;
-		}
-
-		return node;
-	}
-
-	/**
-	 * Checks if provided type represents a list.
-	 * @param {string} type - Tag/type to check.
-	 * @return {boolean}
-	 */
-	isListType(type) {
-		return type === "ol" || type === "ul";
-	}
-
-	/**
-	 * Renders a structured object into the container.
-	 * @param {Object<string, Array<*>>} structure - Rendering schema.
-	 *
-	 * @example
-	 * handler.render({
-	 *   p: ["Hello", "World"],
-	 *   ol: ["Item 1", "Item 2"]
-	 * });
+	 * Renders an object structure into the container.
+	 * @param {Object<string, Array<*>>} structure
 	 */
 	render(structure) {
-		// Reset container before rendering
 		this.container.innerHTML = "";
 
-		Object.entries(structure).forEach(([type, contents]) => {
-			if (this.isListType(type)) {
-				this.container.appendChild(this.buildList(contents, type));
+		Object.entries(structure).forEach(([tag, items]) => {
+			if (this.isListType(tag)) {
+				this.container.appendChild(this.buildList(items, tag));
 				return;
 			}
 
-			contents.forEach((content) => {
-				this.container.appendChild(
-					this.createNode(type, String(content)),
-				);
+			items.forEach((item) => {
+				this.container.appendChild(this.createNode(tag, String(item)));
 			});
 		});
+	}
+
+	/**
+	 * Creates a button element with click action
+	 * @param {string} text
+	 * @param {Function} action
+	 * @returns {HTMLButtonElement}
+	 */
+	createButton(text, action) {
+		const btn = this.createNode("button", text);
+		btn.onclick = (e) => action(e); // arrow function preserves context
+		return btn;
 	}
 }
 
