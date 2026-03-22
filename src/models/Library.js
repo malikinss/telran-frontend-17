@@ -1,82 +1,102 @@
 // ./src/models/Library.js
 
 import Book from "./Book.js";
-import HTMLHandler from "../utils/HTMLHandler.js";
 
 /**
- * Represents a library that stores and renders a collection of books.
+ * Represents a library containing a collection of books.
  */
 class Library {
-	/**
-	 * Creates a Library instance.
-	 * @param {HTMLElement} [container] - Optional container for rendering.
-	 */
-	constructor(container = document.getElementById("root")) {
-		/** @type {Book[]} */
-		this.books = [];
-
-		/** @type {HTMLHandler} */
-		this.renderer = new HTMLHandler(container);
+	constructor() {
+		/**
+		 * Internal array of Book instances.
+		 * @type {Book[]}
+		 * @private
+		 */
+		this._books = [];
 	}
 
 	/**
-	 * Adds a book to the library if it does not already exist.
-	 * @param {Book} book - The book to add.
-	 * @throws {Error} If the argument is not an instance of Book.
+	 * Adds a book to the library.
+	 *
+	 * @param {Book} book - The book instance to add.
+	 * @return {boolean} True if added, false if ISBN already exists.
+	 * @throws {TypeError} If the argument is not a Book instance.
 	 */
 	addBook(book) {
 		if (!(book instanceof Book)) {
-			throw new Error(
-				"Only instances of Book can be added to the library.",
-			);
+			throw new TypeError("Only instances of Book can be added.");
 		}
 
 		if (!this.hasBook(book.isbn)) {
-			this.books.push(book);
-			return;
+			this._books.push(book);
+			return true;
 		}
 
-		console.warn(
-			`Book with ISBN ${book.isbn} already exists in the library.`,
-		);
+		alert(`Book with ISBN ${book.isbn} already exists.`);
+		return false;
 	}
 
 	/**
-	 * Checks if a book exists in the library by ISBN.
-	 * @param {string} isbn - The ISBN to check.
-	 * @return {boolean} True if book exists, otherwise false.
+	 * Checks if a book with the given ISBN exists in the library.
+	 *
+	 * @param {string} isbn - ISBN to check.
+	 * @return {boolean} True if book exists, false otherwise.
 	 */
 	hasBook(isbn) {
-		return this.books.some((book) => book.isbn === isbn);
+		return this._books.some((book) => book.isbn === isbn);
 	}
 
 	/**
 	 * Finds the index of a book by ISBN.
-	 * @param {string} isbn - The ISBN of the book.
+	 *
+	 * @param {string} isbn - ISBN of the book to find.
 	 * @return {number} Index of the book, or -1 if not found.
 	 */
 	findBookIndex(isbn) {
-		return this.books.findIndex((book) => book.isbn === isbn);
+		return this._books.findIndex((book) => book.isbn === isbn);
 	}
 
 	/**
-	 * Prints all books in the library.
+	 * Removes a book by ISBN.
+	 *
+	 * @param {string} isbn - ISBN of the book to remove.
+	 * @return {boolean} True if removed, false if not found.
 	 */
-	print() {
-		const viewModel = this._buildViewModel();
-		this.renderer.render(viewModel);
+	removeBook(isbn) {
+		const index = this.findBookIndex(isbn);
+		if (index !== -1) {
+			this._books.splice(index, 1);
+			return true;
+		}
+		return false;
 	}
 
 	/**
-	 * Builds a rendering structure for the UI.
-	 * @return {Object<string, Array<*>>} Structured data for rendering.
-	 * @private
+	 * Returns all books in the library.
+	 *
+	 * @return {Book[]} Shallow copy of books array.
 	 */
-	_buildViewModel() {
-		return {
-			p: [`Total books: ${this.books.length}`, "Books in the library:"],
-			ol: this.books.map((book) => book.toString()),
-		};
+	getAllBooks() {
+		return [...this._books];
+	}
+
+	/**
+	 * Returns the total number of books in the library.
+	 *
+	 * @return {number}
+	 */
+	getTotalBooks() {
+		return this._books.length;
+	}
+
+	/**
+	 * Finds a book by ISBN.
+	 *
+	 * @param {string} isbn - ISBN of the book to find.
+	 * @return {Book|null} The book if found, or null.
+	 */
+	findBook(isbn) {
+		return this._books.find((book) => book.isbn === isbn) || null;
 	}
 }
 
