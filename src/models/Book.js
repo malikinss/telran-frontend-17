@@ -1,16 +1,17 @@
 // ./src/models/Book.js
 
 /**
- * Represents a book entity in the library.
+ * Represents a book entity in a library.
  */
 class Book {
 	/**
-	 * Creates a Book instance.
+	 * Creates a new Book instance.
+	 *
 	 * @param {string} isbn - Unique identifier of the book.
 	 * @param {string} title - Title of the book.
 	 * @param {string} author - Author of the book.
 	 * @param {number|string} year - Year of publishing.
-	 * @throws {Error} If required fields are invalid.
+	 * @throws {TypeError} If any required field is invalid.
 	 */
 	constructor(isbn, title, author, year) {
 		this._validate(isbn, title, author, year);
@@ -27,44 +28,56 @@ class Book {
 		/** @type {number} */
 		this.year = Number(year);
 
-		// Optional: prevent accidental mutations (mid+ practice)
+		// Prevent accidental property mutations
 		Object.freeze(this);
 	}
 
 	/**
-	 * Returns a formatted string representation of the book.
-	 * @return {string}
+	 * Returns a human-readable string representation of the book.
+	 *
+	 * @return {string} Formatted string: "Title by Author (Year) [ISBN: ...]"
 	 */
 	toString() {
 		return `${this.title} by ${this.author} (${this.year}) [ISBN: ${this.isbn}]`;
 	}
 
 	/**
-	 * Validates constructor input.
+	 * Validates constructor parameters.
+	 *
 	 * @param {string} isbn
 	 * @param {string} title
 	 * @param {string} author
 	 * @param {number|string} year
-	 * @throws {Error}
+	 * @throws {TypeError} If validation fails.
 	 * @private
 	 */
 	_validate(isbn, title, author, year) {
-		if (!isbn || typeof isbn !== "string") {
-			throw new Error("ISBN must be a non-empty string.");
+		if (typeof isbn !== "string" || !isbn.trim()) {
+			throw new TypeError("ISBN must be a non-empty string.");
 		}
 
-		if (!title || typeof title !== "string") {
-			throw new Error("Title must be a non-empty string.");
+		if (typeof title !== "string" || !title.trim()) {
+			throw new TypeError("Title must be a non-empty string.");
 		}
 
-		if (!author || typeof author !== "string") {
-			throw new Error("Author must be a non-empty string.");
+		if (typeof author !== "string" || !author.trim()) {
+			throw new TypeError("Author must be a non-empty string.");
 		}
 
 		const parsedYear = Number(year);
 		if (!Number.isInteger(parsedYear) || parsedYear <= 0) {
-			throw new Error("Year must be a positive integer.");
+			throw new TypeError("Year must be a positive integer.");
 		}
+	}
+
+	/**
+	 * Creates a Book instance from a plain object.
+	 *
+	 * @param {{isbn: string, title: string, author: string, year: number|string}} obj
+	 * @return {Book}
+	 */
+	static fromObject(obj) {
+		return new Book(obj.isbn, obj.title, obj.author, obj.year);
 	}
 }
 
